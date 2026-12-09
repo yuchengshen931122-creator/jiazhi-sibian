@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>價值思辨</title>
+<meta name="claude:search" content="價值思辨是一個抽卡推理的反思小遊戲：先抽出一個人的成長經歷卡與當下處境卡，再抽一道需要價值取捨的兩難題，推想這個人會怎麼選。揭曉後，一座天秤會依照卡片上的經歷顯示價值傾向，還能換掉一張卡，看看選擇會不會跟著改變。畫面是燕麥、霧粉、灰綠的莫蘭迪配色，人物、難題、天秤由左到右排開，適合課堂小組討論、品德與生命教育。">
+<meta name="description" content="抽人生卡、抽兩難題，推想一個人會怎麼選。價值觀會隨成長經歷與環境而改變的反思小遊戲。">
+<meta property="og:title" content="價值思辨">
+<meta property="og:description" content="抽人生卡、抽兩難題，推想一個人會怎麼選的反思小遊戲。">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f3eee7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23d9b8b0'/%3E%3Cpath d='M32 14v34M16 22h32M10 38l6-16 6 16zM42 38l6-16 6 16zM24 50h16' stroke='%233b3631' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* VOICE quiet, reflective classroom game; soft and unhurried
+   IDEA a set of printed reflection cards in muted Morandi inks, laid out as a three-step flow: person, dilemma, scale
+   PICTURE the person's life cards, the dilemma card, and a soft brass scale that tips by values
+   COLOUR oat ground, warm paper cards, misty pink for growth, grey green for situations, sand for dilemmas, brick A / slate-blue B
+   TYPE LXGW WenKai TC (handwritten) for titles and card text + Noto Sans TC for controls
+   LAYOUT wide: person | dilemma | scale in three columns; 720 to 1100: person | dilemma, scale below; phone: one column in that order */
+:root{color-scheme:light;--bg:#f3eee7;--sf:#fcfaf6;--ln:#e3dad0;--ink:#3b3631;--mu:#786e66;--pk:#d9b8b0;--pkt:#f6ebe7;--pkd:#8f5f55;--gn:#a9b8a3;--gnt:#ebf0e7;--gnd:#566a50;--blt:#e7ebef;--sd:#dccbaa;--a:#b5654f;--at:#f6e7e1;--b:#4f6a8a;--bt:#e5ebf2;--hand:"LXGW WenKai TC","Kaiti TC","BiauKai","DFKai-SB",serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+.wrap{max-width:1240px;margin-inline:auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{padding-block:clamp(24px,4vw,48px) 22px}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end}
+h1{margin:0;font:700 clamp(38px,4.6vw,50px)/1.05 var(--hand);letter-spacing:.02em}
+.lede{margin:10px 0 0;max-width:42em;color:var(--mu)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+.ctl label{font-size:14px;color:var(--mu)}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--ink);background:var(--ink);color:var(--sf);font:700 15px/1 var(--sans);cursor:pointer}
+.btn:hover{background:#544d46;border-color:#544d46}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--ln)}
+.btn.ghost:hover{background:var(--sf);border-color:#c9beb2}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+select{min-height:44px;padding:0 10px;border-radius:12px;border:1.5px solid var(--ln);background:var(--sf);color:var(--ink);font:500 16px var(--sans);cursor:pointer}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sd);outline-offset:2px}
+.board{display:grid;gap:20px;align-items:start;padding-bottom:28px}
+.who{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.av{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--pk);color:var(--ink);font:700 22px var(--hand)}
+.who h2{margin:0;font:700 26px/1.2 var(--hand)}
+.sub{margin:2px 0 0;font-size:14px;color:var(--mu)}
+.hand{display:grid;gap:12px}
+.card{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:16px;border:1px solid var(--ln);box-shadow:0 1px 2px rgba(59,54,49,.05),0 8px 20px rgba(59,54,49,.05)}
+.card.g{background:var(--pkt)}
+.card.e{background:var(--gnt)}
+.cl{align-self:flex-start;padding:2px 10px;border-radius:99px;font:700 12px/1.6 var(--sans)}
+.g .cl{background:var(--pk);color:#4a2f29}
+.e .cl{background:var(--gn);color:#263222}
+.card h4{margin:0;font:700 19px/1.35 var(--hand)}
+.card p{margin:0;font:400 16px/1.65 var(--hand);color:#4a443e}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.75);color:var(--ink);font:500 13px/1.3 var(--sans);white-space:nowrap}
+.chip i{flex:none;width:9px;height:9px;border-radius:50%}
+.chip.ta{box-shadow:inset 0 0 0 1.5px var(--a)}
+.chip.tb{box-shadow:inset 0 0 0 1.5px var(--b)}
+.chip.no{opacity:.5}
+.swap{align-self:flex-start;min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid rgba(59,54,49,.2);background:rgba(255,255,255,.55);color:var(--ink);font:600 14px var(--sans);cursor:pointer}
+.swap:hover{background:#fff}
+.deal{animation:rise .55s cubic-bezier(.2,.7,.3,1) var(--d) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.dcard{padding:20px;border-radius:20px;border:1px solid var(--ln);background:var(--sf);box-shadow:0 1px 2px rgba(59,54,49,.05),0 10px 26px rgba(59,54,49,.07)}
+.dtop{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.pill{padding:2px 12px;border-radius:99px;background:var(--sd);color:#3d3220;font:700 13px/1.7 var(--sans)}
+.num{font-size:13px;color:var(--mu)}
+.dcard h3{margin:12px 0 0;font:700 30px/1.2 var(--hand)}
+.dcard .sc{margin:8px 0 0;font:400 18px/1.7 var(--hand)}
+.ask{margin:14px 0 0;font:700 15px var(--sans);color:var(--mu)}
+.opts{display:grid;gap:10px;margin:10px 0 14px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 14px;text-align:left;border-radius:14px;border:1.5px solid var(--ln);background:var(--sf);color:var(--ink);font:500 17px/1.35 var(--sans);cursor:pointer}
+.opt b{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:#fff;font-size:16px}
+.opt span{display:grid;gap:2px}
+.opt em{font-style:normal;font-size:13px;color:var(--mu)}
+.opt.A b{background:var(--a)}
+.opt.B b{background:var(--b)}
+.opt:not(:disabled):hover{border-color:#c9beb2;background:#fff}
+.opt.A.on{border-color:var(--a);background:var(--at)}
+.opt.B.on{border-color:var(--b);background:var(--bt)}
+.opt:disabled{cursor:default}
+.opt:disabled:not(.on){opacity:.6}
+.lab{display:block;margin-bottom:4px;font-size:14px;color:var(--mu)}
+textarea{width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--ln);background:#fff;color:var(--ink);font:400 16px/1.5 var(--sans);resize:vertical}
+.go{width:100%;min-height:50px;margin-top:12px;border:0;border-radius:14px;background:var(--ink);color:var(--sf);font:700 17px var(--sans);cursor:pointer}
+.go:not(:disabled):hover{background:#544d46}
+.go:disabled{opacity:.35;cursor:not-allowed}
+.mine{padding:10px 14px;border-radius:12px;background:var(--bg);font-size:15px}
+.ca{color:var(--a)}
+.cb{color:var(--b)}
+.scalebox{display:flex;flex-direction:column;border-radius:20px;border:1px solid var(--ln);background:var(--blt)}
+.sl{padding:14px 20px 0;font:700 22px/1.2 var(--hand)}
+.fig{position:relative;flex:1;min-height:360px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig .q{font:700 32px var(--hand);fill:#9aa3ad}
+.fig .lt{font:700 16px var(--sans);fill:#fff}
+.fig .sn{font:700 22px var(--sans);fill:var(--ink)}
+.verdict{margin:0;padding:0 20px 20px;min-height:3.4em}
+.verdict .nt{display:block;margin-bottom:4px;color:var(--pkd)}
+.after{display:grid;gap:20px;padding-bottom:36px}
+.paper{padding:20px;border-radius:20px;border:1px solid var(--ln);background:var(--sf)}
+.paper h3{margin:0 0 10px;font:700 24px/1.25 var(--hand)}
+table.bk{width:100%;border-collapse:collapse;font-size:15px}
+.bk th{padding:8px 6px;text-align:left;vertical-align:bottom;border-bottom:2px solid var(--ln);font:700 14px var(--sans)}
+.bk th small{display:block;font-weight:500;color:var(--mu)}
+.bk td{padding:8px 6px;vertical-align:top;border-bottom:1px solid #eee7de}
+.bk td:first-child{font:700 15px/1.45 var(--hand)}
+.bk .sum td{border-bottom:0;font:700 20px var(--sans)}
+.bk .chip{background:var(--bg)}
+.nil{color:#b8aea4}
+.fine{margin:12px 0 0;font-size:14px;color:var(--mu)}
+.qs{margin:0;padding-left:1.3em;font:400 18px/1.6 var(--hand)}
+.qs li+li{margin-top:8px}
+.me{margin-top:16px;padding-top:14px;border-top:1.5px dashed var(--ln)}
+.me>p:first-child{margin:0;font-weight:700}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.seg button{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--ln);background:#fff;color:var(--ink);font:600 15px var(--sans);cursor:pointer}
+.seg button:hover{border-color:#c9beb2}
+.seg button.on{border-color:var(--ink);background:var(--ink);color:var(--sf)}
+#mefb{margin:0;font-size:15px;color:var(--mu)}
+.log{padding-block:32px 40px;background:#ebe4da}
+.loghd{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.loghd h2{margin:0 auto 0 0;font:700 26px/1.2 var(--hand)}
+#cst{font-size:14px;color:var(--pkd)}
+#hist{display:grid;gap:10px;margin:14px 0 0;padding:0;list-style:none}
+#hist li{padding:12px 16px;border-radius:14px;border:1px solid var(--ln);background:var(--sf);font-size:15px}
+#hist .h1{font-weight:700}
+#hist .w{color:var(--mu)}
+.empty{margin:12px 0 0;color:var(--mu)}
+#cpy{min-height:160px;margin-top:12px}
+footer{padding-block:20px 28px;background:#ebe4da;font-size:14px;color:var(--mu)}
+footer p{margin:0}
+@media(min-width:1100px){.board{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr)}.scol{position:sticky;top:16px}}
+@media(min-width:720px) and (max-width:1099px){.board{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.scol{grid-column:1/-1}}
+@media(min-width:860px){.after{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+@media(max-width:1100px){.hd{grid-template-columns:minmax(0,1fr)}.ctl{justify-content:flex-start}}
+@media(max-width:600px){.dcard h3{font-size:26px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid #eee7de}.stack td{display:flex;gap:10px;padding:3px 0;border:0}.stack td::before{content:attr(data-l);flex:none;width:4.5em;font:500 13px/1.8 var(--sans);color:var(--mu)}.bk .sum td{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.deal{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hd">
+    <div>
+      <h1>價值思辨</h1>
+      <p class="lede">價值觀會受到成長經歷與各種環境狀態而改變。讀完一個人的人生卡，推想這個人面對難題會怎麼選；揭曉天秤後，換掉一張卡，看看選擇會不會跟著改變。</p>
+    </div>
+    <div class="ctl">
+      <label for="cnt">人物卡</label>
+      <select id="cnt"><option value="3">3 張</option><option value="4">4 張</option><option value="5">5 張</option></select>
+      <button id="newg" class="btn">新的一局</button>
+      <button id="newp" class="btn ghost">換一個人</button>
+      <button id="newd" class="btn ghost">換一道題</button>
+      <select id="pick" aria-label="從題庫選題"></select>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="board">
+    <section class="pcol" aria-label="人物">
+      <div class="who"><span class="av" id="av" aria-hidden="true"></span><div><h2><span id="nm"></span>的人生卡</h2><p id="hint" class="sub"></p></div></div>
+      <div id="hand" class="hand"></div>
+    </section>
+    <section class="dcol" aria-label="難題">
+      <article id="dil" class="dcard"></article>
+    </section>
+    <section class="scol" aria-label="價值天秤">
+      <div class="scalebox">
+        <div class="sl">價值天秤</div>
+        <div class="fig" id="fig"><svg id="sv" role="img" aria-label="價值天秤"></svg></div>
+        <p id="verdict" class="verdict" aria-live="polite"></p>
+      </div>
+    </section>
+  </div>
+  <section id="after" class="after" hidden>
+    <div class="paper">
+      <h3>天秤上的砝碼從哪裡來</h3>
+      <div id="brk"></div>
+      <p class="fine">卡片上的價值分數，是對這段經歷的一種解讀，不是標準答案。你不同意的地方，正好是討論的起點。</p>
+    </div>
+    <div class="paper">
+      <h3>想一想</h3>
+      <ul id="qs" class="qs"></ul>
+      <div class="me">
+        <p>換成你自己，會選哪一個？</p>
+        <div id="meseg" class="seg"></div>
+        <p id="mefb"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="log">
+  <div class="wrap">
+    <div class="loghd">
+      <h2>討論紀錄</h2>
+      <span id="cst" aria-live="polite"></span>
+      <button id="copy" class="btn">複製紀錄</button>
+      <button id="clr" class="btn ghost">清除</button>
+    </div>
+    <ol id="hist"></ol>
+    <p id="empty" class="empty">揭曉天秤後，每一局都會記在這裡，方便小組回顧與比較。</p>
+    <textarea id="cpy" readonly hidden aria-label="紀錄文字"></textarea>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap"><p>方案一：價值思辨。人物、情境與題目皆為討論用的虛構範例；討論紀錄只存在你這台裝置的瀏覽器裡。</p></div>
+</footer>
+
+<script>
+{
+const V={safe:['安穩','#9aa5b1'],family:['家人','#d29a8b'],free:['自由','#8db3c7'],achieve:['成就','#d4b56a'],fair:['公平','#9c8cb9'],loyal:['情義','#c98299'],honest:['誠實','#7fa79a'],care:['關懷','#a9bc86'],harmony:['和諧','#c9a98b']};
+const G=[
+['極度看重「家和萬事興」的傳統家庭','從小被教育「吃虧就是佔便宜」、「不要得罪人」，父母總是優先維持表面和諧，極度排斥正面衝突。',{harmony:2,family:1}],
+['單親且經濟拮据的成長背景','高中就開始半工半讀貼補家用，深刻體會「沒有錢萬萬不能」，對金錢安全感與現實利益有極高的敏銳度。',{safe:2,family:1}],
+['高壓精英教育下的「第一名小孩」','從小到大，成績與成就是{n}獲得父母肯定的唯一標準，「輸」或「落後」會引發強烈的自我否定與焦慮。',{achieve:2,safe:1}],
+['曾經被最信任的朋友背叛過','高中時曾因無條件相信朋友而背黑鍋，從此對人性抱持防備心，認為「規則與自保」遠比「交情」可靠。',{fair:2,safe:1}],
+['在充滿愛與自由的開明家庭長大','父母從不干涉{n}的選擇，總說「你為自己負責就好，家裡永遠是你的後盾」，因此{n}不太害怕失敗或世俗眼光。',{free:2,family:1}],
+['曾是校園霸凌的旁觀者（或受害者）','過去曾因害怕惹事而選擇沉默，事後一直感到內疚，長大後對「不公義的事情」有一種近乎執著的補償心理。',{fair:2,care:1}],
+['運動校隊／競技社團的集體主義洗禮','長年受「團隊榮譽高於個人」的訓練，認為放棄隊友或臨陣脫逃是最大的恥辱，極度重視承諾與義氣。',{loyal:2,honest:1}],
+['父母是奉公守法的基層公務員／教師','家教極嚴，從小被灌輸「黑白分明、不能佔公家或別人便宜」的觀念，對道德瑕疵有很強的罪惡感。',{honest:2,fair:1}],
+['長期在家族企業／生意家庭耳濡目染','習慣用「成本效益」與「人脈交換」看世界，認為規則是死的、人是活的，懂得在灰色地帶尋找雙贏空間。',{achieve:2,safe:1}],
+['經歷過重大變故或大病一場','曾面臨家人離世或自身健康危機，深刻體會人生無常，認為「當下的快樂與內心平靜」遠比世俗成就重要。',{free:2,care:1}],
+['阿嬤帶大','爸媽在外地工作，{n}跟阿嬤住。阿嬤最常說：「做人要老實。」',{honest:2,family:1}],
+['死黨陪伴','最低潮的那段時間，是死黨每天陪{n}上下學。',{loyal:2,care:1}],
+['十歲移民','{n}十歲隨家人搬到國外，語言不通，花了三年才交到第一個朋友。',{achieve:1,loyal:1,safe:1}],
+['志工家庭','週末常跟著家人去育幼院和老人院當志工。',{care:2,honest:1}],
+['犯錯被原諒','國中時{n}拿了同學的錢。老師沒有公開處罰，而是陪{n}把錢還回去、道歉。',{care:2,honest:1}],
+['檢舉作弊','{n}曾經向老師檢舉考試作弊，結果被同學冷落了一學期。',{fair:2,honest:1}],
+['經營頻道','{n}國中就開始經營自己的頻道，習慣大聲說出想法。',{free:2,achieve:1}],
+['家中老大','弟妹幾乎是{n}帶大的，從小就習慣先顧別人、讓著別人。',{family:2,care:1,harmony:1}],
+['夢想被支持','{n}小時候說想當畫家，全家一起存錢讓{n}去上畫室。',{free:1,family:1,achieve:1}]
+];
+const E=[
+['背著學貸','剛畢業，背著四十萬學貸，第一份工作才做三個月。',{safe:2,achieve:1}],
+['媽媽需要陪診','媽媽身體不好，{n}每週都要請假陪她回診。',{family:2,care:1}],
+['大公司職員','在大公司上班，工作穩定，但升遷全看主管一句話。',{safe:1,achieve:1,harmony:1}],
+['剛創業','開了一間小工作室，下個月的營收還沒有著落。',{achieve:2,free:1}],
+['剛轉學','{n}剛轉到新學校，還沒有一個真正的朋友。',{loyal:1,harmony:1,safe:1}],
+['當上班長','{n}剛被選為班長，老師很信任{n}。',{fair:2,honest:1}],
+['存款充足','存款夠用好幾年，暫時不必為生活煩惱。',{free:2,care:1}],
+['大考倒數','離大考只剩九十天，{n}每天睡不到六小時。',{achieve:2,safe:1}],
+['小有名氣','社群上有兩萬人追蹤，{n}的一舉一動都有人在看。',{achieve:2,harmony:1}],
+['住在小鎮','住在大家都互相認識的小鎮，消息傳得很快。',{harmony:1,family:1,loyal:1}],
+['剛當上家長','孩子剛滿一歲，{n}開始想自己要當什麼樣的榜樣。',{family:2,honest:1}],
+['剛被裁員','公司縮編，{n}上週剛被裁員，還在找下一份工作。',{safe:2,family:1}]
+];
+const D=[
+['好友作弊','期末考時，{n}看見最好的朋友在作弊。下課後，老師私下問{n}有沒有看到什麼。',['說出實情',['honest','fair']],['說沒看到',['loyal','harmony']]],
+['夢想與家計','{n}考上外縣市的理想科系，但家裡希望{n}留在本地念書，順便幫忙家裡的生意。',['去念理想科系',['free','achieve']],['留在家裡',['family','safe']]],
+['撿到錢包','{n}在路邊撿到一個錢包，裡面有三萬元現金，沒有任何證件。這個月{n}剛好繳不出房租。',['交給警察',['honest','fair']],['先留下來應急',['safe','family']]],
+['公司的祕密','{n}發現公司把過期原料換上新標籤再出貨。說出來，可能會丟掉工作。',['向主管機關檢舉',['fair','care']],['保持沉默',['safe','harmony']]],
+['升遷的條件','主管願意提拔{n}，條件是在報告裡寫下同組好友的失誤。',['接受升遷',['achieve','safe']],['拒絕寫報告',['loyal','fair']]],
+['國外的機會','{n}拿到夢寐以求的國外工作，但年邁的爸爸開始需要有人全天照顧。',['出國工作',['achieve','free']],['留下來照顧',['family','care']]],
+['截圖要不要貼','{n}手上有一張同學私下說別人壞話的截圖，群組裡大家都在等{n}貼出來。',['公開截圖',['fair','honest']],['私下處理',['care','harmony']]],
+['誠實的評語','朋友花三個月準備的作品其實不太好，明天就要比賽了。朋友問{n}：「你覺得怎麼樣？」',['說出真實看法',['honest','achieve']],['先鼓勵再說',['care','harmony']]],
+['組員打分數','分組報告中有一位組員幾乎沒出力，老師請每個人替組員打分數。',['照實給低分',['fair','honest']],['大家給一樣的分數',['harmony','loyal']]],
+['高薪還是熱愛','{n}同時錄取兩份工作：一份薪水高但沒興趣，另一份是喜歡的工作，薪水只有一半。',['高薪的工作',['safe','family']],['喜歡的工作',['free','achieve']]],
+['誰能加入','班上常被欺負的同學想加入{n}這組，但其他組員都不太願意。',['讓這位同學加入',['care','fair']],['尊重組員的意見',['harmony','loyal']]],
+['哥哥的祕密','{n}發現哥哥酒駕擦撞別人的車後直接離開，當時沒有人看到。',['勸哥哥自首',['fair','honest']],['幫忙保密',['family','loyal']]],
+['旅行基金','{n}存了一年的旅行基金，這時好朋友家裡失火，急需用錢。',['拿去幫朋友',['care','loyal']],['照原計畫出發',['free','safe']]],
+['離開或留下','家鄉的工作機會很少，但{n}的家人和朋友都在這裡。',['到大城市打拼',['achieve','free']],['留在家鄉',['family','loyal']]]
+];
+const Q=[
+'哪一張卡最影響你的推想？如果把它拿掉，{n}還會這樣選嗎？',
+'換成你自己，你的哪一段經歷會把你推向另一邊？',
+'{n}的選擇放棄了什麼價值？要怎麼面對這個代價？',
+'有沒有第三種做法，可以同時顧到兩邊？',
+'十年後的{n}回頭看這個決定，會怎麼想？',
+'卡片沒寫到的事，例如個性、身邊的人、當天的心情，會怎麼改變結果？',
+'試著換掉一張處境卡：同一個人，在不同的環境下會做不同的決定嗎？',
+'你覺得天秤的判讀合理嗎？哪裡和你想的不一樣？',
+'按「換一個人」：同一道題，換一段人生，答案會變嗎？'
+];
+const NM=['阿哲','小雯','宥廷','佳穎','承恩','思妤','柏宇','品妍','冠廷','詠晴','子軒','語彤'];
+const SPLIT={3:[2,1],4:[2,2],5:[3,2]};
+const K='jiazhi-sibian-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+const fill=(t,n)=>t.split('{n}').join(n);
+const pool=h=>h.c==='g'?G:E;
+const fmt=sc=>`A ${sc[0]} : B ${sc[1]}`;
+const side=sc=>sc[0]>sc[1]?'A':sc[0]<sc[1]?'B':'=';
+const hhmm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const chip=(v,x,c)=>`<span class="chip${c?' '+c:''}"><i style="background:${V[v][1]}"></i>${V[v][0]} +${x}</span>`;
+const seen=new Set();
+let S=null,uid=0,ang=0,raf=0,clrT=0;
+
+function pickDistinct(arr,k,ex){const ids=arr.map((_,i)=>i).filter(i=>!(ex||[]).includes(i));const out=[];while(out.length<k&&ids.length)out.push(ids.splice(rnd(ids.length),1)[0]);return out}
+function newPerson(){const sp=SPLIT[S.count];S.hand=[...pickDistinct(G,sp[0]).map(i=>({c:'g',i,u:++uid})),...pickDistinct(E,sp[1]).map(i=>({c:'e',i,u:++uid}))];let n;do{n=NM[rnd(NM.length)]}while(n===S.name);S.name=n}
+function newDil(id){if(id==null){do{id=rnd(D.length)}while(id===S.dil)}S.dil=id}
+function resetRound(){S.phase='guess';S.guess=null;S.why='';S.me=null;S.cur=-1;S.qs=[];S.note=''}
+function score(){const d=D[S.dil];let a=0,b=0;for(const h of S.hand){const w=pool(h)[h.i][2];for(const v of d[2][1])a+=w[v]||0;for(const v of d[3][1])b+=w[v]||0}return [a,b]}
+function save(){try{localStorage.setItem(K,JSON.stringify({count:S.count,hist:S.hist}))}catch(e){}}
+
+function cardHTML(h,k,rev,d,dl){
+  const [t,desc,w]=pool(h)[h.i];
+  const extra=rev?`<div class="chips">${Object.entries(w).map(([v,x])=>chip(v,x,d[2][1].includes(v)?'ta':d[3][1].includes(v)?'tb':'no')).join('')}</div><button class="swap" data-sw="${k}">換這張卡</button>`:'';
+  return `<div class="card ${h.c}${dl!=null?' deal':''}" style="--d:${dl||0}ms"><span class="cl">${h.c==='g'?'成長經歷':'當下處境'}</span><h4>${esc(t)}</h4><p>${esc(fill(desc,S.name))}</p>${extra}</div>`;
+}
+function dilHTML(n,d,rev){
+  const o=(L,x)=>`<button class="opt ${L}${S.guess===L?' on':''}" data-g="${L}" ${rev?'disabled':''} aria-pressed="${S.guess===L}"><b>${L}</b><span>${esc(x[0])}${rev?`<em>${x[1].map(v=>V[v][0]).join('、')}</em>`:''}</span></button>`;
+  const g=S.guess;
+  const tail=rev
+    ?`<div class="mine">你的推想：<b class="${g==='A'?'ca':'cb'}">${g}「${esc(d[g==='A'?2:3][0])}」</b>${S.why?`<br>理由：${esc(S.why)}`:''}</div>`
+    :`<label for="why" class="lab">寫下你的推想理由（可不填）</label><textarea id="why" rows="2" placeholder="例如：因為${esc(n)}從小……，所以……">${esc(S.why)}</textarea><button id="reveal" class="go" ${g?'':'disabled'}>${g?'揭曉天秤':'先選 A 或 B'}</button>`;
+  return `<div class="dtop"><span class="pill">價值取捨題</span><span class="num">題庫 ${S.dil+1}／${D.length}</span></div><h3>${esc(d[0])}</h3><p class="sc">${esc(fill(d[1],n))}</p><p class="ask">${esc(n)}會怎麼選？</p><div class="opts">${o('A',d[2])}${o('B',d[3])}</div>${tail}`;
+}
+function render(){
+  const n=S.name,d=D[S.dil],rev=S.phase==='reveal',sc=score();
+  $('nm').textContent=n;
+  $('av').textContent=n.slice(-1);
+  $('hint').textContent=rev?'按「換這張卡」，看看天秤會不會跟著改變。':`讀完卡片，推想${n}面對難題會怎麼選。`;
+  let q=0;
+  $('hand').innerHTML=S.hand.map((h,k)=>cardHTML(h,k,rev,d,seen.has(h.u)?null:(q++)*110)).join('');
+  S.hand.forEach(h=>seen.add(h.u));
+  $('dil').innerHTML=dilHTML(n,d,rev);
+  const vd=$('verdict');
+  if(!rev){vd.textContent=`天秤還沒揭曉。先替${n}做出推想，再看看經歷把價值推向哪一邊。`}
+  else{
+    const sd=side(sc);
+    const t=sd==='='?`兩邊一樣重（${fmt(sc)}）：${n}很可能會非常掙扎。`:`天秤偏向 ${sd}「${d[sd==='A'?2:3][0]}」（${fmt(sc)}）。`;
+    const rel=sd==='='?'':sd===S.guess?'和你的推想一致。':'和你的推想不同：你看見了哪些卡片上沒寫的線索？';
+    vd.innerHTML=(S.note?`<span class="nt">${esc(S.note)}</span>`:'')+`<b>${esc(t)}</b> ${rel}`;
+  }
+  $('sv').setAttribute('aria-label',rev?`價值天秤：${fmt(sc)}`:'價值天秤，尚未揭曉');
+  $('after').hidden=!rev;
+  if(rev){
+    const cell=(w,vs)=>{const c=vs.filter(v=>w[v]).map(v=>chip(v,w[v])).join('');return c?`<span class="chips">${c}</span>`:'<span class="nil">—</span>'};
+    const rows=S.hand.map(h=>{const [t,,w]=pool(h)[h.i];return `<tr><td data-l="卡片">${esc(t)}</td><td data-l="推向 A">${cell(w,d[2][1])}</td><td data-l="推向 B">${cell(w,d[3][1])}</td></tr>`}).join('');
+    $('brk').innerHTML=`<table class="bk stack"><thead><tr><th>卡片</th><th class="ca">推向 A<small>${esc(d[2][0])}</small></th><th class="cb">推向 B<small>${esc(d[3][0])}</small></th></tr></thead><tbody>${rows}<tr class="sum"><td data-l="">合計</td><td data-l="A" class="ca">${sc[0]}</td><td data-l="B" class="cb">${sc[1]}</td></tr></tbody></table>`;
+    $('qs').innerHTML=S.qs.map(i=>`<li>${esc(fill(Q[i],n))}</li>`).join('');
+    $('meseg').innerHTML=[['A',`A「${d[2][0]}」`],['B',`B「${d[3][0]}」`],['C','找第三條路']].map(([k,t])=>`<button data-me="${k}" class="${S.me===k?'on':''}" aria-pressed="${S.me===k}">${esc(t)}</button>`).join('');
+    $('mefb').textContent=!S.me?'':S.me==='C'?'說說看，第三條路是什麼？它又要付出什麼代價？':S.me===S.guess?`你和你推想的${n}選得一樣。你們的理由也一樣嗎？`:`你和你推想的${n}選得不一樣。是哪段經歷，讓你們走向不同的路？`;
+  }
+  renderHist();
+  save();
+}
+function meTxt(m){return m==='C'?'第三條路':m}
+function renderHist(){
+  $('hist').innerHTML=S.hist.map((h,i)=>({h,i})).reverse().map(({h,i})=>`<li><div class="h1">#${i+1}　${esc(h.t)}　${esc(h.n)}：${h.cards.map(esc).join('、')}</div><div>「${esc(h.d)}」 你推想 <b class="${h.g==='A'?'ca':'cb'}">${esc(h.g)}</b> · 天秤 ${esc(fmt(h.sc))}${h.me?` · 你自己：${esc(meTxt(h.me))}`:''}</div>${h.why?`<div class="w">理由：${esc(h.why)}</div>`:''}${h.sw&&h.sw.length?`<div class="w">換卡：${h.sw.map(esc).join('；')}</div>`:''}</li>`).join('');
+  $('empty').hidden=S.hist.length>0;
+  $('copy').disabled=$('clr').disabled=!S.hist.length;
+}
+
+const fig=$('fig'),sv=$('sv');
+function draw(){
+  const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H||!S)return;
+  const cx=W/2,py=Math.max(60,H*0.2),L=Math.min(W*0.3,190),pw=Math.min(W*0.28,140),s=Math.min(H*0.3,130),baseY=H-26,bw=Math.min(W*0.13,64);
+  const th=ang*Math.PI/180,rev=S.phase==='reveal',d=D[S.dil];
+  const ends=[[cx-L*Math.cos(th),py+L*Math.sin(th)],[cx+L*Math.cos(th),py-L*Math.sin(th)]];
+  const sc=rev?score():null;
+  const blk=[[],[]];
+  if(rev)for(const h of S.hand){const w=pool(h)[h.i][2];[2,3].forEach((o,k)=>{for(const v of d[o][1])for(let j=0;j<(w[v]||0);j++)blk[k].push(V[v][1])})}
+  let o=`<defs><linearGradient id="bh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a8956f"/><stop offset=".45" stop-color="#e6d9bb"/><stop offset="1" stop-color="#9c8963"/></linearGradient><linearGradient id="bv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6d9bb"/><stop offset="1" stop-color="#b09d77"/></linearGradient></defs>`;
+  o+=`<ellipse cx="${cx}" cy="${baseY+17}" rx="${bw*1.5}" ry="7" fill="rgba(59,54,49,.12)"/>`;
+  o+=`<rect x="${cx-5}" y="${py}" width="10" height="${baseY-py}" fill="url(#bh)"/>`;
+  o+=`<path d="M${cx-bw} ${baseY+16}L${cx+bw} ${baseY+16}L${cx+bw*.55} ${baseY}L${cx-bw*.55} ${baseY}Z" fill="url(#bv)" stroke="#8f7d5c"/>`;
+  ends.forEach(([x,y],k)=>{
+    const p=y+s,l=x-pw/2,r=x+pw/2;
+    o+=`<path d="M${l} ${p}L${x} ${y}L${r} ${p}" fill="none" stroke="#9b9086" stroke-width="1.3"/>`;
+    if(rev){const bl=blk[k],bs=Math.min(pw/5.2,24),per=4;bl.forEach((c,j)=>{const row=Math.floor(j/per),col=j%per,nr=Math.min(per,bl.length-row*per);const bx=x-nr*bs/2+col*bs,by=p-(row+1)*bs;o+=`<rect x="${bx+1.5}" y="${by+1.5}" width="${bs-3}" height="${bs-3}" rx="5" fill="${c}" stroke="rgba(59,54,49,.3)"/>`})}
+    else o+=`<text x="${x}" y="${p-10}" text-anchor="middle" class="q">?</text>`;
+    o+=`<path d="M${l-4} ${p}Q${x} ${p+pw*.42} ${r+4} ${p}Z" fill="url(#bv)" stroke="#8f7d5c"/>`;
+    const ly=p+pw*.21+26;
+    o+=`<circle cx="${x}" cy="${ly}" r="15" fill="${k?'#4f6a8a':'#b5654f'}"/><text x="${x}" y="${ly+5.5}" text-anchor="middle" class="lt">${k?'B':'A'}</text>`;
+    if(sc)o+=`<text x="${x+24}" y="${ly+8}" class="sn">${sc[k]}</text>`;
+  });
+  o+=`<line x1="${ends[0][0]}" y1="${ends[0][1]}" x2="${ends[1][0]}" y2="${ends[1][1]}" stroke="#b9a582" stroke-width="9" stroke-linecap="round"/>`;
+  o+=`<line x1="${ends[0][0]}" y1="${ends[0][1]-2}" x2="${ends[1][0]}" y2="${ends[1][1]-2}" stroke="#ece2c9" stroke-width="2.5" stroke-linecap="round"/>`;
+  o+=`<path d="M${cx} ${py-28}L${cx+8} ${py-12}L${cx-8} ${py-12}Z" fill="url(#bv)" stroke="#8f7d5c"/>`;
+  o+=`<circle cx="${cx}" cy="${py}" r="10" fill="url(#bv)" stroke="#8f7d5c"/><circle cx="${cx}" cy="${py}" r="3.2" fill="#6b5c40"/>`;
+  sv.innerHTML=o;
+}
+function tilt(instant){
+  const sc=S.phase==='reveal'?score():[0,0];
+  const tgt=Math.max(-18,Math.min(18,(sc[0]-sc[1])*5));
+  cancelAnimationFrame(raf);
+  if(instant||matchMedia('(prefers-reduced-motion: reduce)').matches){ang=tgt;draw();return}
+  const a0=ang,t0=performance.now(),dur=1100;
+  const step=t=>{const p=Math.min(1,(t-t0)/dur);const e=p>=1?1:1-Math.exp(-5*p)*Math.cos(8*p);ang=a0+(tgt-a0)*e;draw();if(p<1)raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step);
+}
+const ro=new ResizeObserver(()=>draw());
+ro.observe(fig);
+
+function deal(person,dil,id){if(person)newPerson();if(dil)newDil(id);resetRound();render();tilt()}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.g&&S.phase==='guess'){S.guess=t.dataset.g;render();return}
+  if(t.id==='reveal'&&S.guess){
+    const d=D[S.dil];
+    S.phase='reveal';S.note='';S.why=S.why.trim();
+    S.qs=pickDistinct(Q,3);
+    S.hist.push({t:hhmm(),n:S.name,cards:S.hand.map(h=>pool(h)[h.i][0]),d:d[0],A:d[2][0],B:d[3][0],g:S.guess,sc:score(),why:S.why,me:null,sw:[]});
+    if(S.hist.length>60)S.hist.shift();
+    S.cur=S.hist.length-1;
+    render();tilt();return;
+  }
+  if(t.dataset.sw!=null&&S.phase==='reveal'){
+    const k=+t.dataset.sw,h=S.hand[k],P=pool(h);
+    const used=S.hand.filter(x=>x.c===h.c).map(x=>x.i);
+    const ni=pickDistinct(P,1,used)[0];if(ni==null)return;
+    const prev=score(),old=P[h.i][0];
+    S.hand[k]={c:h.c,i:ni,u:++uid};
+    const now=score();
+    S.note=`把「${old}」換成「${P[ni][0]}」後，天秤從 ${fmt(prev)} 變成 ${fmt(now)}。`+(side(prev)!==side(now)?'傾向改變了：只換一段經歷，價值的重心就移動了。':'傾向沒有改變，再換一張試試？');
+    const en=S.hist[S.cur];if(en)en.sw.push(`「${old}」→「${P[ni][0]}」，${fmt(now)}`);
+    render();tilt();return;
+  }
+  if(t.dataset.me&&S.phase==='reveal'){S.me=t.dataset.me;const en=S.hist[S.cur];if(en)en.me=S.me;render();return}
+  if(t.id==='newg'){deal(true,true);return}
+  if(t.id==='newp'){deal(true,false);return}
+  if(t.id==='newd'){deal(false,true);return}
+  if(t.id==='copy'){copyLog();return}
+  if(t.id==='clr'){
+    if(t.dataset.arm){S.hist=[];S.cur=-1;delete t.dataset.arm;t.textContent='清除';$('cpy').hidden=true;render()}
+    else{t.dataset.arm='1';t.textContent='確定清除？';clearTimeout(clrT);clrT=setTimeout(()=>{delete t.dataset.arm;t.textContent='清除'},3000)}
+  }
+});
+document.addEventListener('input',e=>{if(e.target.id==='why')S.why=e.target.value});
+$('cnt').addEventListener('change',e=>{S.count=+e.target.value;deal(true,false)});
+$('pick').addEventListener('change',e=>{const v=e.target.value;if(v==='')return;deal(false,true,+v);e.target.value=''});
+async function copyLog(){
+  const txt=['價值思辨　討論紀錄',...S.hist.map((h,i)=>[`#${i+1}　${h.t}　${h.n}（${h.cards.join('、')}）`,`題目：${h.d}（A ${h.A}／B ${h.B}）`,`你推想：${h.g}　天秤：${fmt(h.sc)}${h.me?'　你自己：'+meTxt(h.me):''}`,h.why?`理由：${h.why}`:'',h.sw&&h.sw.length?`換卡：${h.sw.join('；')}`:''].filter(Boolean).join('\n'))].join('\n\n');
+  try{await navigator.clipboard.writeText(txt);$('cst').textContent='已複製到剪貼簿';$('cpy').hidden=true}
+  catch(err){const c=$('cpy');c.value=txt;c.hidden=false;c.focus();c.select();$('cst').textContent='無法自動複製，請在下方框內全選後複製'}
+  setTimeout(()=>{$('cst').textContent=''},4000);
+}
+function valid(d){return d&&SPLIT[d.count]&&Array.isArray(d.hand)&&d.hand.length&&d.hand.every(h=>h&&(h.c==='g'||h.c==='e')&&pool(h)[h.i])&&D[d.dil]&&Array.isArray(d.hist)}
+function start(data){
+  let saved={};try{saved=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}
+  if(valid(data)){S=data}
+  else{S={count:SPLIT[saved.count]?saved.count:3,hist:Array.isArray(saved.hist)?saved.hist.filter(h=>h&&Array.isArray(h.sc)&&Array.isArray(h.cards)):[],name:'',dil:-1};newPerson();newDil();resetRound()}
+  uid=Math.max(0,...S.hand.map(h=>h.u||0));
+  $('cnt').value=String(S.count);
+  $('pick').innerHTML='<option value="">從題庫選題…</option>'+D.map((d,i)=>`<option value="${i}">${i+1}. ${esc(d[0])}</option>`).join('');
+  render();tilt(true);
+  window.claude?.hot?.snapshot?.(()=>S);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
