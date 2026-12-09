@@ -429,8 +429,12 @@ $('cnt').addEventListener('change',e=>{S.count=+e.target.value;deal(true,false)}
 $('pick').addEventListener('change',e=>{const v=e.target.value;if(v==='')return;deal(false,true,+v);e.target.value=''});
 async function copyLog(){
   const txt=['價值思辨　討論紀錄',...S.hist.map((h,i)=>[`#${i+1}　${h.t}　${h.n}（${h.cards.join('、')}）`,`題目：${h.d}（A ${h.A}／B ${h.B}）`,`你推想：${h.g}　天秤：${fmt(h.sc)}${h.me?'　你自己：'+meTxt(h.me):''}`,h.why?`理由：${h.why}`:'',h.sw&&h.sw.length?`換卡：${h.sw.join('；')}`:''].filter(Boolean).join('\n'))].join('\n\n');
-  try{await navigator.clipboard.writeText(txt);$('cst').textContent='已複製到剪貼簿';$('cpy').hidden=true}
-  catch(err){const c=$('cpy');c.value=txt;c.hidden=false;c.focus();c.select();$('cst').textContent='無法自動複製，請在下方框內全選後複製'}
+  const c=$('cpy');
+  let ok=false;
+  try{await navigator.clipboard.writeText(txt);ok=true}catch(err){}
+  if(!ok){try{c.value=txt;c.hidden=false;c.select();ok=document.execCommand('copy')}catch(err){}}
+  if(ok){c.hidden=true;$('cst').textContent='已複製到剪貼簿'}
+  else{c.value=txt;c.hidden=false;c.focus();c.select();$('cst').textContent='無法自動複製，請在下方框內全選後複製'}
   setTimeout(()=>{$('cst').textContent=''},4000);
 }
 function valid(d){return d&&SPLIT[d.count]&&Array.isArray(d.hand)&&d.hand.length&&d.hand.every(h=>h&&(h.c==='g'||h.c==='e')&&pool(h)[h.i])&&D[d.dil]&&Array.isArray(d.hist)}
